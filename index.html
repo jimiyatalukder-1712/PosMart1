@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POSMart - Point of Sale</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f4f6f8;color:#1f2937}.side{position:fixed;width:220px;height:100vh;background:#111827;color:white;padding:20px}
+.logo{text-align:center;margin-bottom:25px}.logo h1{color:#22c55e}.logo small{color:#9ca3af}
+nav button{width:100%;padding:12px;margin:5px 0;border:0;border-radius:6px;background:none;color:#ddd;text-align:left;cursor:pointer}
+nav button:hover,nav button.active{background:#22c55e;color:white}
+.main{margin-left:220px;min-height:100vh}header{height:65px;background:white;border-bottom:1px solid #ddd;padding:0 25px;display:flex;align-items:center;justify-content:space-between}
+.user{display:flex;align-items:center;gap:10px}.avatar{background:#22c55e;color:white;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:bold}
+.content{padding:25px}.sec{display:none}.sec.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}.card,.stat,.cart,.product{background:white;padding:18px;border-radius:9px;box-shadow:0 2px 7px #00000010}
+.stat h2{margin:8px 0}.stat p,small{color:#6b7280}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:20px}.bar{display:flex;justify-content:space-between;gap:10px;margin-bottom:15px}
+input{padding:10px;border:1px solid #d1d5db;border-radius:6px;outline:0}.search{width:300px}.btn{padding:10px 14px;border:0;border-radius:6px;cursor:pointer;font-weight:bold}.primary{background:#22c55e;color:white}.danger{background:#ef4444;color:white}.warn{background:#f59e0b;color:white}.secondary{background:#e5e7eb}
+table{width:100%;border-collapse:collapse}th,td{padding:11px 8px;border-bottom:1px solid #eee;text-align:left;font-size:14px}th{color:#6b7280}
+.pos{display:grid;grid-template-columns:2fr 1fr;gap:20px}.products{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.product{cursor:pointer;border:1px solid #eee}.product:hover{transform:translateY(-2px);box-shadow:0 4px 12px #0002}.pic{height:70px;background:#f0fdf4;border-radius:6px;display:grid;place-items:center;font-size:35px;margin-bottom:8px}.product b{display:block;color:#16a34a;margin:6px 0}
+.cart{height:max-content;position:sticky;top:80px}.cartitem{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}.qty{display:flex;gap:5px;margin-top:6px}.qty button{width:24px;height:24px;border:0;cursor:pointer}
+.summary{border-top:1px solid #ddd;margin-top:15px;padding-top:12px}.row{display:flex;justify-content:space-between;margin:9px 0}.total{font-size:19px;font-weight:bold;color:#16a34a}
+.badge{padding:4px 8px;border-radius:12px;font-size:12px}.good{background:#dcfce7;color:#15803d}.low{background:#fef3c7;color:#b45309}.out{background:#fee2e2;color:#b91c1c}
+.modal{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;z-index:5}.modal.show{display:flex}.box{background:white;padding:22px;border-radius:9px;width:450px;max-width:95%}.box h3{margin-bottom:15px}.form{margin-bottom:12px}.form label{display:block;font-size:13px;font-weight:bold;margin-bottom:5px}.full{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.receipt{font-family:monospace;background:white;padding:15px}.receipt h2,.receipt p{text-align:center}.receipt h2{color:#16a34a}.receipt hr{border:0;border-top:1px dashed #333;margin:10px 0}
+.toast{display:none;position:fixed;right:20px;bottom:20px;background:#111827;color:white;padding:12px 18px;border-radius:6px}.toast.show{display:block}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.grid,.pos{grid-template-columns:1fr}.products{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.side{width:60px;padding:8px}.logo h1{font-size:14px}.logo small,nav span{display:none}.main{margin-left:60px}.content{padding:12px}.stats{grid-template-columns:1fr}.products{grid-template-columns:1fr}.bar{flex-direction:column}.search{width:100%}}
+@media print{body *{visibility:hidden}.receipt,.receipt *{visibility:visible}.receipt{position:absolute;left:0;top:0;width:100%}}
+</style>
+</head>
+<body>
+
+<aside class="side">
+<div class="logo"><h1>POSMart</h1><small>Point of Sale</small></div>
+<nav>
+<button class="active" onclick="show('dash',this)">🏠 <span>Dashboard</span></button>
+<button onclick="show('pos',this)">🛒 <span>Point of Sale</span></button>
+<button onclick="show('inv',this)">📦 <span>Inventory</span></button>
+<button onclick="show('sales',this)">💰 <span>Sales</span></button>
+<button onclick="show('cus',this)">👥 <span>Customers</span></button>
+</nav>
+</aside>
+
+<main class="main">
+<header><h2 id="title">Dashboard</h2><div class="user"><b>Admin</b><div class="avatar">A</div></div></header>
+
+<div class="content">
+
+<section id="dash" class="sec active">
+<div class="stats">
+<div class="stat"><div>💰</div><h2 id="rev">৳0.00</h2><p>Total Revenue</p></div>
+<div class="stat"><div>🛒</div><h2 id="orders">0</h2><p>Total Orders</p></div>
+<div class="stat"><div>📦</div><h2 id="pc">0</h2><p>Total Products</p></div>
+<div class="stat"><div>⚠️</div><h2 id="lc">0</h2><p>Low Stock</p></div>
+</div>
+<div class="grid">
+<div class="card"><h3>Recent Sales</h3><table><thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Date</th></tr></thead><tbody id="recent"></tbody></table></div>
+<div class="card"><h3>Low Stock</h3><div id="low"></div></div>
+</div>
+</section>
+
+<section id="pos" class="sec">
+<div class="pos">
+<div>
+<div class="bar"><input id="ps" class="search" placeholder="Search products..." oninput="renderPOS()"></div>
+<div id="products" class="products"></div>
+</div>
+<div class="cart">
+<h3>Current Order</h3>
+<div class="form"><label>Customer</label><input id="customer" class="full" placeholder="Walk-in Customer"></div>
+<div id="cart"></div>
+<div class="summary">
+<div class="row"><span>Subtotal</span><b id="sub">৳0.00</b></div>
+<div class="row"><span>Tax (5%)</span><b id="tax">৳0.00</b></div>
+<div class="row"><span>Discount</span><input id="discount" type="number" value="0" min="0" style="width:80px" oninput="update()"></div>
+<div class="row total"><span>Total</span><span id="total">৳0.00</span></div>
+<button class="btn primary full" onclick="checkout()">Complete Payment</button>
+<button class="btn secondary full" style="margin-top:6px" onclick="clearCart()">Clear Cart</button>
+</div>
+</div>
+</div>
+</section>
+
+<section id="inv" class="sec">
+<div class="bar"><input id="is" class="search" placeholder="Search inventory..." oninput="renderInv()"><button class="btn primary" onclick="productModal()">+ Add Product</button></div>
+<div class="card"><table><thead><tr><th>ID</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th></tr></thead><tbody id="inventory"></tbody></table></div>
+</section>
+
+<section id="sales" class="sec">
+<div class="card"><div class="bar"><input id="ss" class="search" placeholder="Search sales..." oninput="renderSales()"></div>
+<table><thead><tr><th>Invoice</th><th>Customer</th><th>Items</th><th>Subtotal</th><th>Discount</th><th>Total</th><th>Date</th></tr></thead><tbody id="saleTable"></tbody></table></div>
+</section>
+
+<section id="cus" class="sec">
+<div class="card"><div class="bar"><h3>Customer Records</h3><button class="btn primary" onclick="customerModal()">+ Add Customer</button></div>
+<table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Purchases</th></tr></thead><tbody id="customers"></tbody></table></div>
+</section>
+
+</div>
+</main>
+
+<div id="pm" class="modal"><div class="box">
+<h3 id="ptitle">Add Product</h3>
+<input type="hidden" id="pid">
+<div class="form"><label>Product Name</label><input id="pn" class="full"></div>
+<div class="two"><div class="form"><label>Category</label><input id="cat" class="full"></div><div class="form"><label>Price (BDT)</label><input id="price" type="number" class="full"></div></div>
+<div class="two"><div class="form"><label>Stock</label><input id="stock" type="number" class="full"></div><div class="form"><label>Icon</label><input id="icon" class="full" value="📦"></div></div>
+<button class="btn primary full" onclick="saveProduct()">Save Product</button>
+<button class="btn secondary full" style="margin-top:6px" onclick="closeModal('pm')">Cancel</button>
+</div></div>
+
+<div id="cm" class="modal"><div class="box">
+<h3>Add Customer</h3>
+<div class="form"><label>Name</label><input id="cn" class="full"></div>
+<div class="form"><label>Phone</label><input id="phone" class="full"></div>
+<div class="form"><label>Email</label><input id="email" class="full"></div>
+<button class="btn primary full" onclick="saveCustomer()">Save Customer</button>
+<button class="btn secondary full" style="margin-top:6px" onclick="closeModal('cm')">Cancel</button>
+</div></div>
+
+<div id="rm" class="modal"><div class="box"><div id="receipt" class="receipt"></div>
+<button class="btn primary full" onclick="window.print()">Print Receipt</button>
+<button class="btn secondary full" style="margin-top:6px" onclick="closeModal('rm')">Close</button>
+</div></div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const defaults=[
+{id:1,name:"Premium Rice 5kg",category:"Grocery",price:450,stock:25,icon:"🍚"},
+{id:2,name:"Fresh Milk 1L",category:"Dairy",price:100,stock:30,icon:"🥛"},
+{id:3,name:"Bread",category:"Bakery",price:80,stock:20,icon:"🍞"},
+{id:4,name:"Eggs 12pcs",category:"Dairy",price:150,stock:18,icon:"🥚"},
+{id:5,name:"Cooking Oil 2L",category:"Grocery",price:360,stock:12,icon:"🫗"},
+{id:6,name:"Potato 1kg",category:"Vegetable",price:40,stock:35,icon:"🥔"},
+{id:7,name:"Apples 1kg",category:"Fruit",price:300,stock:15,icon:"🍎"},
+{id:8,name:"Orange Juice",category:"Beverage",price:180,stock:10,icon:"🧃"},
+{id:9,name:"Chocolate",category:"Snacks",price:120,stock:22,icon:"🍫"}
+];
+
+let products=JSON.parse(localStorage.getItem("pm_products"))||defaults;
+let sales=JSON.parse(localStorage.getItem("pm_sales"))||[];
+let customers=JSON.parse(localStorage.getItem("pm_customers"))||[];
+let cart=[];
+
+const money=n=>"৳"+Number(n).toFixed(2);
+const safe=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const save=()=>{localStorage.setItem("pm_products",JSON.stringify(products));localStorage.setItem("pm_sales",JSON.stringify(sales));localStorage.setItem("pm_customers",JSON.stringify(customers))};
+const toast=m=>{let t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)};
+
+function show(id,b){
+document.querySelectorAll(".sec").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+let t={dash:"Dashboard",pos:"Point of Sale",inv:"Inventory Management",sales:"Sales History",cus:"Customer Management"};
+document.getElementById("title").textContent=t[id];
+if(id=="pos")renderPOS();if(id=="inv")renderInv();if(id=="sales")renderSales();if(id=="cus")renderCustomers();
+}
+
+function renderPOS(){
+let q=document.getElementById("ps").value.toLowerCase();
+let a=products.filter(p=>(p.name+" "+p.category).toLowerCase().includes(q));
+document.getElementById("products").innerHTML=a.map(p=>`
+<div class="product" onclick="${p.stock?`add(${p.id})`:''}" style="${p.stock?'':'opacity:.5'}">
+<div class="pic">${p.icon}</div><strong>${safe(p.name)}</strong><small>${safe(p.category)}</small>
+<b>${money(p.price)}</b><small>Stock: ${p.stock}</small></div>`).join("");
+}
+
+function add(id){
+let p=products.find(x=>x.id==id);if(!p||!p.stock)return toast("Out of stock");
+let x=cart.find(i=>i.id==id);
+if(x){if(x.qty>=p.stock)return toast("Maximum stock reached");x.qty++}
+else cart.push({id,name:p.name,price:p.price,qty:1});
+update();
+}
+
+function qty(id,n){
+let x=cart.find(i=>i.id==id),p=products.find(i=>i.id==id);if(!x)return;
+x.qty+=n;if(x.qty<=0)cart=cart.filter(i=>i.id!=id);
+if(x.qty>p.stock)x.qty=p.stock;update();
+}
+
+function update(){
+document.getElementById("cart").innerHTML=cart.length?cart.map(x=>`
+<div class="cartitem"><div><b>${safe(x.name)}</b><small style="display:block">${money(x.price)}</small>
+<div class="qty"><button onclick="qty(${x.id},-1)">−</button><b>${x.qty}</b><button onclick="qty(${x.id},1)">+</button></div></div>
+<strong>${money(x.price*x.qty)}</strong></div>`).join(""):"<p style='text-align:center;color:#999;padding:20px'>Cart is empty</p>";
+let s=cart.reduce((a,x)=>a+x.price*x.qty,0),t=s*.05,d=+document.getElementById("discount").value||0;
+d=Math.min(d,s+t);
+document.getElementById("sub").textContent=money(s);
+document.getElementById("tax").textContent=money(t);
+document.getElementById("total").textContent=money(s+t-d);
+}
+
+function clearCart(){cart=[];document.getElementById("discount").value=0;update()}
+
+function checkout(){
+if(!cart.length)return toast("Cart is empty");
+for(let x of cart){let p=products.find(p=>p.id==x.id);if(!p||p.stock<x.qty)return toast("Not enough stock")}
+let sub=cart.reduce((a,x)=>a+x.price*x.qty,0),tax=sub*.05,d=+document.getElementById("discount").value||0,dsc=Math.min(d,sub+tax);
+let customer=document.getElementById("customer").value.trim()||"Walk-in Customer";
+let sale={invoice:"INV-"+Date.now().toString().slice(-7),customer,items:cart.map(x=>({...x})),subtotal:sub,tax,discount:dsc,total:sub+tax-dsc,date:new Date().toLocaleString()};
+cart.forEach(x=>products.find(p=>p.id==x.id).stock-=x.qty);
+let c=customers.find(x=>x.name.toLowerCase()==customer.toLowerCase());
+if(c)c.purchases=(c.purchases||0)+sale.total;
+else if(customer!="Walk-in Customer")customers.push({id:Date.now(),name:customer,phone:"",email:"",purchases:sale.total});
+sales.push(sale);save();showReceipt(sale);clearCart();document.getElementById("customer").value="";refresh();
+}
+
+function showReceipt(s){
+document.getElementById("receipt").innerHTML=`
+<h2>POSMart</h2><p>Point of Sale System</p><hr>
+<div>Invoice: ${s.invoice}</div><div>Customer: ${safe(s.customer)}</div><div>Date: ${s.date}</div><hr>
+${s.items.map(x=>`<div style="display:flex;justify-content:space-between"><span>${safe(x.name)} x${x.qty}</span><span>${money(x.price*x.qty)}</span></div>`).join("")}
+<hr><div class="row"><span>Subtotal</span><span>${money(s.subtotal)}</span></div>
+<div class="row"><span>Tax</span><span>${money(s.tax)}</span></div>
+<div class="row"><span>Discount</span><span>-${money(s.discount)}</span></div><hr>
+<div class="row total"><span>TOTAL</span><span>${money(s.total)}</span></div><hr>
+<p>Thank you for shopping!</p><p>Currency: Bangladeshi Taka (BDT)</p>`;
+document.getElementById("rm").classList.add("show");
+}
+
+function renderInv(){
+let q=document.getElementById("is").value.toLowerCase();
+let a=products.filter(p=>(p.name+" "+p.category).toLowerCase().includes(q));
+document.getElementById("inventory").innerHTML=a.map(p=>{
+let st=p.stock<=0?'<span class="badge out">Out</span>':p.stock<=5?'<span class="badge low">Low</span>':'<span class="badge good">Available</span>';
+return `<tr><td>#${p.id}</td><td>${p.icon} ${safe(p.name)}</td><td>${safe(p.category)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td>${st}</td>
+<td><button class="btn warn" onclick="productModal(${p.id})">✏️</button> <button class="btn danger" onclick="del(${p.id})">🗑️</button></td></tr>`}).join("");
+}
+
+function productModal(id=null){
+document.getElementById("pm").classList.add("show");
+let p=id&&products.find(x=>x.id==id);
+document.getElementById("ptitle").textContent=id?"Edit Product":"Add Product";
+document.getElementById("pid").value=p?.id||"";
+document.getElementById("pn").value=p?.name||"";
+document.getElementById("cat").value=p?.category||"";
+document.getElementById("price").value=p?.price||"";
+document.getElementById("stock").value=p?.stock||"";
+document.getElementById("icon").value=p?.icon||"📦";
+}
+
+function saveProduct(){
+let id=+document.getElementById("pid").value,n=document.getElementById("pn").value.trim(),c=document.getElementById("cat").value.trim(),p=+document.getElementById("price").value,s=+document.getElementById("stock").value,i=document.getElementById("icon").value||"📦";
+if(!n||!c||p<0||s<0)return toast("Enter valid product data");
+if(id){let x=products.find(x=>x.id==id);Object.assign(x,{name:n,category:c,price:p,stock:s,icon:i});toast("Product updated")}
+else{products.push({id:products.length?Math.max(...products.map(x=>x.id))+1:1,name:n,category:c,price:p,stock:s,icon:i});toast("Product added")}
+save();closeModal("pm");refresh();
+}
+
+function del(id){
+let p=products.find(x=>x.id==id);
+if(confirm("Delete "+p.name+"?")){products=products.filter(x=>x.id!=id);save();refresh();toast("Product deleted")}
+}
+
+function renderSales(){
+let q=document.getElementById("ss").value.toLowerCase();
+let a=sales.filter(s=>(s.invoice+" "+s.customer).toLowerCase().includes(q)).reverse();
+document.getElementById("saleTable").innerHTML=a.map(s=>`
+<tr><td>${s.invoice}</td><td>${safe(s.customer)}</td><td>${s.items.reduce((a,x)=>a+x.qty,0)}</td>
+<td>${money(s.subtotal)}</td><td>${money(s.discount)}</td><td><b>${money(s.total)}</b></td><td>${s.date}</td></tr>`).join("")||"<tr><td colspan='7'>No sales found</td></tr>";
+}
+
+function customerModal(){
+document.getElementById("cm").classList.add("show");
+["cn","phone","email"].forEach(x=>document.getElementById(x).value="");
+}
+
+function saveCustomer(){
+let n=document.getElementById("cn").value.trim();if(!n)return toast("Name required");
+customers.push({id:Date.now(),name:n,phone:document.getElementById("phone").value,email:document.getElementById("email").value,purchases:0});
+save();closeModal("cm");renderCustomers();toast("Customer added");
+}
+
+function renderCustomers(){
+document.getElementById("customers").innerHTML=customers.map(c=>`
+<tr><td>#${c.id}</td><td>${safe(c.name)}</td><td>${safe(c.phone||"-")}</td><td>${safe(c.email||"-")}</td><td>${money(c.purchases||0)}</td></tr>`).join("")||"<tr><td colspan='5'>No customers</td></tr>";
+}
+
+function dashboard(){
+let revenue=sales.reduce((a,s)=>a+s.total,0),low=products.filter(p=>p.stock<=5);
+document.getElementById("rev").textContent=money(revenue);
+document.getElementById("orders").textContent=sales.length;
+document.getElementById("pc").textContent=products.length;
+document.getElementById("lc").textContent=low.length;
+document.getElementById("recent").innerHTML=sales.slice(-5).reverse().map(s=>`
+<tr><td>${s.invoice}</td><td>${safe(s.customer)}</td><td>${money(s.total)}</td><td>${s.date}</td></tr>`).join("")||"<tr><td colspan='4'>No sales</td></tr>";
+document.getElementById("low").innerHTML=low.map(p=>`<div style="padding:9px;border-bottom:1px solid #eee">${p.icon} ${safe(p.name)} <span class="badge out" style="float:right">${p.stock} left</span></div>`).join("")||"<p style='color:#16a34a'>✓ Stock levels are good.</p>";
+}
+
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+
+function refresh(){dashboard();renderPOS();renderInv();renderSales();renderCustomers();update()}
+refresh();
+</script>
+</body>
+</html>
